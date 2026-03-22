@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} | BajuraShop{% endblock %}
+
+{% block content %}
+<div class="bc-wrap">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'order_list' %}">My Orders</a></li>
+      <li class="breadcrumb-item active">Order #{{ order.id }}</li>
+    </ol>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <h2 class="sec-title">Order #{{ order.id }}</h2>
+    <a href="{% url 'order_list' %}" class="btn btn-outline-secondary rounded-pill">
+      <i class="bi bi-arrow-left me-2"></i>Back to Orders
+    </a>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Main column -->
+    <div class="col-lg-8">
+
+      <!-- Status timeline -->
+      <div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+        <h6 class="fw-bold mb-3">Order Status</h6>
+        {% with s=order.status %}
+        <div class="d-flex align-items-center">
+          {% for step, label in steps %}
+          <div class="text-center flex-fill">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;
+                        background:{% if step == s or forloop.counter <= forloop.parentloop.counter %}var(--primary){% else %}#e5e7eb{% endif %};
+                        color:{% if step == s or forloop.counter <= forloop.parentloop.counter %}#fff{% else %}#9ca3af{% endif %};">
+              {{ forloop.counter }}
+            </div>
+            <div class="mt-1" style="font-size:.72rem;color:{% if step == s %}var(--primary){% else %}var(--muted){% endif %};">
+              {{ label }}
+            </div>
+          </div>
+          {% if not forloop.last %}
+          <div style="flex:1;height:2px;background:#e5e7eb;"></div>
+          {% endif %}
+          {% empty %}
+          <!-- Fallback if no steps context -->
+          {% for step,label in "pending,Pending|processing,Processing|shipped,Shipped|delivered,Delivered"|split:"|" %}{% endfor %}
+          <div class="text-center flex-fill">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;background:{% if s == 'pending' %}var(--primary){% else %}#e5e7eb{% endif %};color:{% if s == 'pending' %}#fff{% else %}#9ca3af{% endif %};">1</div>
+            <div class="mt-1" style="font-size:.72rem;">Pending</div>
+          </div>
+          <div style="flex:1;height:2px;background:#e5e7eb;"></div>
+          <div class="text-center flex-fill">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;background:{% if s == 'processing' %}var(--primary){% else %}#e5e7eb{% endif %};color:{% if s == 'processing' %}#fff{% else %}#9ca3af{% endif %};">2</div>
+            <div class="mt-1" style="font-size:.72rem;">Processing</div>
+          </div>
+          <div style="flex:1;height:2px;background:#e5e7eb;"></div>
+          <div class="text-center flex-fill">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;background:{% if s == 'shipped' %}var(--primary){% else %}#e5e7eb{% endif %};color:{% if s == 'shipped' %}#fff{% else %}#9ca3af{% endif %};">3</div>
+            <div class="mt-1" style="font-size:.72rem;">Shipped</div>
+          </div>
+          <div style="flex:1;height:2px;background:#e5e7eb;"></div>
+          <div class="text-center flex-fill">
+            <div class="rounded-circle mx-auto d-flex align-items-center justify-content-center fw-bold"
+                 style="width:34px;height:34px;background:{% if s == 'delivered' %}var(--primary){% else %}#e5e7eb{% endif %};color:{% if s == 'delivered' %}#fff{% else %}#9ca3af{% endif %};">4</div>
+            <div class="mt-1" style="font-size:.72rem;">Delivered</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endwith %}
+      </div>
+
+      <!-- Order items -->
+      <div class="bg-white rounded-3 shadow-sm overflow-hidden mb-4">
+        <div class="px-4 py-3 border-bottom fw-bold" style="background:#f9fafb;">
+          Order Items
+        </div>
+        {% for item in order.items.all %}
+        <div class="d-flex align-items-center gap-3 px-4 py-3 border-bottom">
+          {% if item.product and item.product.image %}
+          <img src="{{ item.product.image.url }}"
+               style="width:62px;height:62px;object-fit:cover;border-radius:8px;" alt="{{ item.product.name }}">
+          {% else %}
+          <div class="bg-light rounded-2 d-flex align-items-center justify-content-center"
+               style="width:62px;height:62px;min-width:62px;">
+            <i class="bi bi-image text-muted fs-4"></i>
+          </div>
+          {% endif %}
+          <div class="flex-grow-1">
+            {% if item.product %}
+            <a href="{{ item.product.get_absolute_url }}"
+               class="fw-semibold text-decoration-none text-dark">{{ item.product.name }}</a>
+            {% else %}
+            <div class="fw-semibold">{{ item.product_name|default:"Product" }}</div>
+            {% endif %}
+            <div class="text-muted small">Unit price: Rs. {{ item.price|floatformat:0 }}</div>
+          </div>
+          <div class="text-center">
+            <div class="text-muted small">Qty</div>
+            <div class="fw-bold">{{ item.quantity }}</div>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small">Total</div>
+            <div class="fw-bold text-danger">Rs. {{ item.get_total_price|floatformat:0 }}</div>
+          </div>
+        </div>
+        {% endfor %}
+
+        <!-- Cost summary -->
+        <div class="px-4 py-3">
+          <div class="row justify-content-end">
+            <div class="col-md-5">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Subtotal</span>
+                <span>Rs. {{ order.get_total_cost|floatformat:0 }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted">Shipping</span>
+                <span class="text-success">{% if order.get_total_cost >= 1000 %}Free{% else %}Rs. 150{% endif %}</span>
+              </div>
+              <hr class="my-2">
+              <div class="d-flex justify-content-between fw-bold">
+                <span>Total</span>
+                <span class="text-danger">Rs. {{ order.get_total_cost|floatformat:0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Side info -->
+    <div class="col-lg-4">
+
+      <!-- Order info -->
+      <div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+        <h6 class="fw-bold mb-3">Order Information</h6>
+        <table class="table table-sm table-borderless mb-0">
+          <tr>
+            <td class="text-muted">Order #</td>
+            <td class="fw-semibold">{{ order.id }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Date</td>
+            <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+          </tr>
+          <tr>
+            <td class="text-muted">Status</td>
+            <td>
+              <span class="badge status-{{ order.status }} rounded-pill px-3">
+                {{ order.get_status_display }}
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td class="text-muted">Payment</td>
+            <td class="text-uppercase fw-semibold small">{{ order.payment }}</td>
+          </tr>
+          {% if order.paid %}
+          <tr>
+            <td class="text-muted">Paid</td>
+            <td><span class="badge bg-success">Yes</span></td>
+          </tr>
+          {% endif %}
+        </table>
+      </div>
+
+      <!-- Shipping address -->
+      <div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt me-2"></i>Shipping Address</h6>
+        <p class="fw-semibold mb-1">{{ order.first_name }} {{ order.last_name }}</p>
+        <p class="text-muted mb-1 small">{{ order.address }}</p>
+        <p class="text-muted mb-1 small">{{ order.city }}{% if order.postal_code %}, {{ order.postal_code }}{% endif %}</p>
+        <p class="text-muted mb-1 small">{{ order.country }}</p>
+        <p class="text-muted mb-0 small"><i class="bi bi-telephone me-1"></i>{{ order.phone }}</p>
+        <p class="text-muted mb-0 small"><i class="bi bi-envelope me-1"></i>{{ order.email }}</p>
+      </div>
+
+      <!-- Notes -->
+      {% if order.notes %}
+      <div class="bg-white rounded-3 shadow-sm p-4">
+        <h6 class="fw-bold mb-2"><i class="bi bi-chat-text me-2"></i>Order Notes</h6>
+        <p class="text-muted mb-0 small">{{ order.notes }}</p>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

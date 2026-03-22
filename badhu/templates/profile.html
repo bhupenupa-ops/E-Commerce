@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}My Account | BajuraShop{% endblock %}
+
+{% block content %}
+<div class="bc-wrap">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item active">My Account</li>
+    </ol>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+      {% include '_account_sidebar.html' %}
+    </div>
+
+    <!-- Main content -->
+    <div class="col-lg-9">
+
+      <!-- Welcome banner -->
+      <div class="rounded-3 p-4 text-white mb-4 d-flex align-items-center gap-4"
+           style="background:linear-gradient(135deg,var(--navy),#457b9d);">
+        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center fw-bold"
+             style="width:64px;height:64px;min-width:64px;font-size:1.6rem;color:var(--primary);">
+          {% if profile.avatar %}
+          <img src="{{ profile.avatar.url }}" class="rounded-circle" style="width:64px;height:64px;object-fit:cover;">
+          {% else %}
+          {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          {% endif %}
+        </div>
+        <div>
+          <h4 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h4>
+          <p class="mb-0 opacity-75">{{ user.email }}</p>
+        </div>
+        <a href="{% url 'profile_edit' %}" class="btn btn-light btn-sm ms-auto rounded-pill px-3">
+          <i class="bi bi-pencil me-1"></i>Edit Profile
+        </a>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="bg-white rounded-3 shadow-sm p-3 text-center">
+            <div class="text-danger fw-bold fs-3">{{ orders|length }}</div>
+            <div class="text-muted small">Total Orders</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="bg-white rounded-3 shadow-sm p-3 text-center">
+            <div class="text-success fw-bold fs-3">{{ orders|length }}</div>
+            <div class="text-muted small">Completed</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="bg-white rounded-3 shadow-sm p-3 text-center">
+            <div class="text-warning fw-bold fs-3">0</div>
+            <div class="text-muted small">Wishlist Items</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="bg-white rounded-3 shadow-sm p-3 text-center">
+            <div class="text-primary fw-bold fs-3">{{ user.date_joined|date:"Y" }}</div>
+            <div class="text-muted small">Member Since</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile info -->
+      <div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">Personal Information</h6>
+          <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="text-muted small mb-1">Full Name</div>
+            <div class="fw-semibold">{{ user.get_full_name|default:'—' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small mb-1">Email</div>
+            <div class="fw-semibold">{{ user.email|default:'—' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small mb-1">Phone</div>
+            <div class="fw-semibold">{{ profile.phone|default:'—' }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="text-muted small mb-1">City</div>
+            <div class="fw-semibold">{{ profile.city|default:'—' }}</div>
+          </div>
+          {% if profile.address %}
+          <div class="col-12">
+            <div class="text-muted small mb-1">Address</div>
+            <div class="fw-semibold">{{ profile.address }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recent orders -->
+      <div class="bg-white rounded-3 shadow-sm p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0">Recent Orders</h6>
+          <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-secondary rounded-pill">View All</a>
+        </div>
+        {% if orders %}
+        {% for order in orders %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <span class="fw-semibold">#{{ order.id }}</span>
+            <span class="text-muted ms-2 small">{{ order.created_at|date:"M d, Y" }}</span>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold text-danger">Rs. {{ order.get_total_cost|floatformat:0 }}</span>
+            <span class="badge status-{{ order.status }} rounded-pill px-3">{{ order.get_status_display }}</span>
+            <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-secondary rounded-pill">View</a>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted small">No orders yet.</p>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

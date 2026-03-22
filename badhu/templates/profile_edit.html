@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile | BajuraShop{% endblock %}
+
+{% block content %}
+<div class="bc-wrap">
+  <div class="container">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'profile' %}">Account</a></li>
+      <li class="breadcrumb-item active">Edit Profile</li>
+    </ol>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+
+    <div class="col-lg-3">
+      {% include '_account_sidebar.html' %}
+    </div>
+
+    <div class="col-lg-9">
+      <h3 class="sec-title mb-4">Edit Profile</h3>
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4">
+
+          <!-- Account Details -->
+          <div class="col-12">
+            <div class="bg-white rounded-3 shadow-sm p-4">
+              <h6 class="fw-bold mb-4"><i class="bi bi-person me-2 text-danger"></i>Account Details</h6>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">First Name</label>
+                  {{ user_form.first_name }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Last Name</label>
+                  {{ user_form.last_name }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Email</label>
+                  {{ user_form.email }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Details -->
+          <div class="col-12">
+            <div class="bg-white rounded-3 shadow-sm p-4">
+              <h6 class="fw-bold mb-4"><i class="bi bi-geo-alt me-2 text-danger"></i>Profile Details</h6>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Phone</label>
+                  {{ profile_form.phone }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">City</label>
+                  {{ profile_form.city }}
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-semibold">Street Address</label>
+                  {{ profile_form.address }}
+                </div>
+                {% if profile_form.avatar %}
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Profile Photo</label>
+                  {{ profile_form.avatar }}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-3 mt-4">
+          <button type="submit" class="btn btn-primary-c btn-lg rounded-pill px-5 fw-bold">
+            <i class="bi bi-check-lg me-2"></i>Save Changes
+          </button>
+          <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+            Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

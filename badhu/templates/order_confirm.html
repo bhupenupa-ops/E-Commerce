@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed #{{ order.id }} | BajuraShop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+
+      <!-- Success header -->
+      <div class="text-center mb-5">
+        <div class="rounded-circle bg-success d-inline-flex align-items-center justify-content-center mb-4"
+             style="width:90px;height:90px;">
+          <i class="bi bi-check-lg text-white" style="font-size:3rem;"></i>
+        </div>
+        <h2 class="fw-bold mb-2">Order Confirmed!</h2>
+        <p class="text-muted">
+          Thank you for your purchase. Your order number is
+          <strong class="text-danger">#{{ order.id }}</strong>
+        </p>
+        <p class="text-muted small">
+          A confirmation has been sent to <strong>{{ order.email }}</strong>
+        </p>
+      </div>
+
+      <!-- Order card -->
+      <div class="bg-white rounded-3 shadow-sm overflow-hidden mb-4">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center"
+             style="background:#f9fafb;">
+          <div>
+            <div class="text-muted small">Order Number</div>
+            <div class="fw-bold fs-5">#{{ order.id }}</div>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small">Date</div>
+            <div class="fw-semibold">{{ order.created_at|date:"M d, Y" }}</div>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small">Status</div>
+            <span class="badge status-{{ order.status }} px-3 py-2 rounded-pill">
+              {{ order.get_status_display }}
+            </span>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small">Payment</div>
+            <div class="fw-semibold text-uppercase small">{{ order.payment }}</div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="p-4">
+          <h6 class="fw-bold mb-3">Items Ordered</h6>
+          {% for item in order.items.all %}
+          <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
+            {% if item.product and item.product.image %}
+            <img src="{{ item.product.image.url }}"
+                 style="width:56px;height:56px;object-fit:cover;border-radius:8px;" alt="{{ item.product.name }}">
+            {% else %}
+            <div class="bg-light rounded-2 d-flex align-items-center justify-content-center"
+                 style="width:56px;height:56px;min-width:56px;">
+              <i class="bi bi-image text-muted"></i>
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+              <div class="fw-semibold">{{ item.product.name }}</div>
+              <div class="text-muted small">Quantity: {{ item.quantity }}</div>
+            </div>
+            <div class="fw-bold text-danger">Rs. {{ item.get_total_price|floatformat:0 }}</div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Totals -->
+        <div class="px-4 pb-4">
+          <div class="bg-light rounded-3 p-3">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Subtotal</span>
+              <span>Rs. {{ order.get_total_cost|floatformat:0 }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-2">
+              <span class="text-muted">Shipping</span>
+              <span class="text-success">{% if order.get_total_cost >= 1000 %}Free{% else %}Rs. 150{% endif %}</span>
+            </div>
+            <hr class="my-2">
+            <div class="d-flex justify-content-between fw-bold">
+              <span>Total</span>
+              <span class="text-danger">Rs. {{ order.get_total_cost|floatformat:0 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shipping address -->
+      <div class="bg-white rounded-3 shadow-sm p-4 mb-4">
+        <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt me-2"></i>Shipping to</h6>
+        <p class="mb-1 fw-semibold">{{ order.first_name }} {{ order.last_name }}</p>
+        <p class="mb-1 text-muted">{{ order.address }}</p>
+        <p class="mb-1 text-muted">{{ order.city }}{% if order.postal_code %}, {{ order.postal_code }}{% endif %}</p>
+        <p class="mb-0 text-muted">{{ order.country }}</p>
+        <p class="mb-0 mt-1"><i class="bi bi-telephone me-1"></i>{{ order.phone }}</p>
+      </div>
+
+      <!-- CTA buttons -->
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        {% if user.is_authenticated %}
+        <a href="{% url 'order_list' %}" class="btn btn-navy rounded-pill px-5">
+          <i class="bi bi-bag-check me-2"></i>My Orders
+        </a>
+        {% endif %}
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary rounded-pill px-5">
+          <i class="bi bi-shop me-2"></i>Continue Shopping
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

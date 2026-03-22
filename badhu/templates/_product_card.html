@@ -1,0 +1,82 @@
+{% load static %}
+<div class="pcard">
+  <div class="pcard-img">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+      <div class="d-flex align-items-center justify-content-center h-100">
+        <i class="bi bi-image text-secondary" style="font-size:3rem;"></i>
+      </div>
+    {% endif %}
+
+    {% if product.discount_price %}
+    <span class="pcard-badge">
+      -{% widthratio product.discount_price product.price 100 as pct %}{{ product.price|floatformat:0 }}
+    </span>
+    {% endif %}
+
+    {% if product.is_new %}
+    <span class="pcard-badge-new">NEW</span>
+    {% endif %}
+
+    {% if product.quantity == 0 %}
+    <div style="position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;">
+      <span class="badge bg-danger fs-6 px-3 py-2">Out of Stock</span>
+    </div>
+    {% endif %}
+
+    <div class="pcard-actions">
+      <!-- Quick Add to Cart -->
+      {% if product.quantity > 0 %}
+      <button data-ajax-cart data-pid="{{ product.id }}" title="Add to Cart" type="button">
+        <i class="bi bi-bag-plus"></i>
+      </button>
+      {% endif %}
+      <!-- Wishlist -->
+      <a href="{% url 'wishlist_toggle' product.id %}" data-ajax-wishlist data-pid="{{ product.id }}" title="Add to Wishlist">
+        <i class="bi bi-heart"></i>
+      </a>
+      <!-- View -->
+      <a href="{{ product.get_absolute_url }}" title="View Product">
+        <i class="bi bi-eye"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="pcard-body">
+    {% if product.category %}
+    <div class="pcard-brand">{{ product.category.name }}</div>
+    {% endif %}
+
+    <a href="{{ product.get_absolute_url }}" class="pcard-name d-block mb-1">{{ product.name }}</a>
+
+    <!-- Stars -->
+    {% if product.average_rating %}
+    <div class="pcard-stars mb-1">
+      {% for i in "12345" %}
+        {% if forloop.counter <= product.average_rating %}
+        <i class="bi bi-star-fill"></i>
+        {% else %}
+        <i class="bi bi-star" style="color:#d1d5db;"></i>
+        {% endif %}
+      {% endfor %}
+      <span class="text-muted ms-1" style="font-size:.75rem;">({{ product.reviews.count }})</span>
+    </div>
+    {% endif %}
+
+    <!-- Price row -->
+    <div class="d-flex align-items-center justify-content-between mt-auto pt-1">
+      <div>
+        {% if product.discount_price %}
+        <span class="pcard-price">Rs. {{ product.discount_price|floatformat:0 }}</span>
+        <span class="pcard-old">Rs. {{ product.price|floatformat:0 }}</span>
+        {% else %}
+        <span class="pcard-price">Rs. {{ product.price|floatformat:0 }}</span>
+        {% endif %}
+      </div>
+      {% if product.quantity > 0 and product.quantity <= 5 %}
+      <span class="badge bg-warning text-dark pcard-stock">{{ product.quantity }} left</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
